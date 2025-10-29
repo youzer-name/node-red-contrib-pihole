@@ -1,0 +1,108 @@
+
+<script type="text/javascript">
+    RED.nodes.registerType('pihole',{
+        category: 'function',
+        color: '#a6bbcf',
+        defaults: {
+            name: {value:""},
+            deviceIP: {value:"", required:true},
+            devicePort: {value:"80", required:true},
+            protocol: {value:"http", required:true},
+            setStateVar: {value:"disabled", required:true},
+            disableTime: {value:"", required:false},
+            pollingInterval: {value:10, required:true},
+            isDebug: {value:false},
+            redactSensitiveInfo: {value:true}
+        },
+        credentials: {
+            password: {type: "password", required: true}
+        },
+        inputs:1,
+        outputs:1,
+        icon: "font-awesome/fa-server",
+        label: function() {
+            return this.name||"pihole";
+        }
+    });
+</script>
+
+<script type="text/html" data-help-name="pihole">
+    <p>
+        <b>Pi-hole Node</b><br>
+        This node allows you to control and monitor a Pi-hole instance using its v6 API.<br>
+        <b>Inputs:</b>
+        <ul>
+            <li><code>msg.payload</code> can be a string or object.</li>
+            <li>To enable blocking: <code>msg.payload = "on"</code> or <code>msg.payload = "enable"</code></li>
+            <li>To disable blocking: <code>msg.payload = "off"</code> or <code>msg.payload = "disable"</code></li>
+            <li>To poll status: <code>msg.payload = "poll"</code> or <code>msg.payload = "status"</code></li>
+            <li>You can also use <code>msg.payload = { command: "on" }</code> (or "off", "poll")</li>
+        </ul>
+        <b>Outputs:</b>
+        <ul>
+            <li><code>msg.payload.status</code> will be <code>"on"</code> or <code>"off"</code> to indicate blocking state.</li>
+            <li><code>msg.payload.raw</code> contains the raw API response.</li>
+        </ul>
+        <b>Configuration:</b>
+        <ul>
+            <li>Enter only the IPv4 address (no http/https) and port of your Pi-hole.</li>
+            <li>Password is your Pi-hole web password.</li>
+            <li>Polling interval controls how often the node checks Pi-hole status.</li>
+            <li>Disable time (optional) sets how long to disable blocking when sending "off".</li>
+        </ul>
+    </p>
+</script>
+
+<script type="text/html" data-template-name="pihole">
+    <div class="form-group">
+        <div class="form-row">
+            <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+            <input type="text" id="node-input-name">
+        </div>
+        <div class="form-row">
+            <label for="node-input-deviceIP"><i class="fa fa-globe"></i> Pi-hole IP address</label>
+            <input type="text" id="node-input-deviceIP">
+        </div>
+        <div class="form-row">
+            <label for="node-input-devicePort"><i class="fa fa-plug"></i> Pi-hole Port</label>
+            <input type="text" id="node-input-devicePort">
+        </div>
+        <div class="form-row">
+            <label for="node-input-protocol"><i class="fa fa-globe"></i> Protocol</label>
+            <select id="node-input-protocol">
+                <option value="http">http</option>
+                <option value="https">https</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="node-input-setStateVar"><i class="fa fa-database"></i> Set State Variable</label>
+            <select id="node-input-setStateVar">
+                <option value="disabled">Disabled</option>
+                <option value="flow">Flow</option>
+                <option value="global">Global</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="node-input-password"><i class="fa fa-key"></i> Pi-hole Password</label>
+            <input type="password" id="node-input-password" autocomplete="new-password">
+        </div>
+
+        <div class="form-row">
+            <label for="node-input-disableTime"><i class="fa fa-clock-o"></i> Disable time (minutes, blank=indefinite)</label>
+            <input type="number" id="node-input-disableTime" min="1" max="1440">
+        </div>
+        <div class="form-row">
+            <label for="node-input-pollingInterval"><i class="fa fa-refresh"></i> Polling Interval (minutes)</label>
+            <input type="number" id="node-input-pollingInterval" min="1" max="60">
+        </div>
+        <div class="form-row">
+            <label for="node-input-isDebug"><i class="fa fa-bug"></i> Enable Debug Logging</label>
+            <input type="checkbox" id="node-input-isDebug">
+        </div>
+        <div class="form-row">
+            <label for="node-input-redactSensitiveInfo"><i class="fa fa-eye-slash"></i> Redact Sensitive Info in Logs</label>
+            <input type="checkbox" id="node-input-redactSensitiveInfo" checked>
+        </div>
+    </div>
+</script>
